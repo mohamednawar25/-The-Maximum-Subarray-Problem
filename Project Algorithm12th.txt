@@ -1,0 +1,70 @@
+public class MaximumSubarray {
+
+    // ============================================================
+    //  STEP 1: The core Kadane's Algorithm
+    //  Time Complexity : O(n) — one single pass through the array
+    //  Space Complexity: O(1) — only a few variables, no extra array
+    // ============================================================
+    public static void kadane(int[] arr) {
+
+        // --- Initialize everything using the first element ---
+        int maxSum     = arr[0];  // best sum we've seen so far (global)
+        int currentSum = arr[0];  // best sum ending exactly at position i (local)
+
+        // Track WHERE the subarray is (indices)
+        int start    = 0;  // start of the best subarray found so far
+        int end      = 0;  // end   of the best subarray found so far
+        int tempStart = 0; // candidate start we may promote to 'start'
+
+        // --- Walk the array from index 1 onward ---
+        for (int i = 1; i < arr.length; i++) {
+
+            // KEY DECISION: Is it better to start a brand-new subarray
+            // at arr[i], or extend the existing one?
+            if (arr[i] > currentSum + arr[i]) {
+                // Starting fresh is better — the old running sum was dragging us down
+                currentSum = arr[i];
+                tempStart  = i;       // remember this as a candidate start
+            } else {
+                // Extending the existing subarray is better
+                currentSum = currentSum + arr[i];
+            }
+
+            // Update the global best if we just found a new maximum
+            if (currentSum > maxSum) {
+                maxSum = currentSum;
+                start  = tempStart;  // lock in the candidate start
+                end    = i;          // and the current position as end
+            }
+        }
+
+        // --- Print the result ---
+        System.out.println("=== Maximum Subarray Result ===");
+        System.out.print("Subarray: [ ");
+        for (int i = start; i <= end; i++) {
+            System.out.print(arr[i] + (i < end ? ", " : " "));
+        }
+        System.out.println("]");
+        System.out.println("Maximum Sum: " + maxSum);
+        System.out.println("From index " + start + " to index " + end);
+    }
+
+    // ============================================================
+    //  STEP 2: main() — test on the exact array from your project
+    // ============================================================
+    public static void main(String[] args) {
+
+        // The array given in the project PDF
+        int[] arr = {-2, -3, 4, -1, -2, 1, 5, -3};
+
+        System.out.println("Input Array:");
+        System.out.print("[ ");
+        for (int i = 0; i < arr.length; i++) {
+            System.out.print(arr[i] + (i < arr.length - 1 ? ", " : " "));
+        }
+        System.out.println("]");
+        System.out.println();
+
+        kadane(arr);
+    }
+}
